@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI忍术学堂 — 游戏化体验 | 木叶村</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   木叶忍村 — Design System v3.0 (Identical to 01-core-flow)
+   ============================================================ */
+:root {
+  --sunrise: #FF7F32; --sunrise-dark: #E0681E; --sunrise-light: #FFB07A;
+  --sunrise-glow: rgba(255,127,50,0.2);
+  --leaf: #5B8C3E; --leaf-dark: #4A7330; --leaf-light: #8CB86A;
+  --leaf-glow: rgba(91,140,62,0.12);
+  --sky: #6CB4D9; --sky-light: #A8D8EA; --sky-glow: rgba(108,180,217,0.15);
+  --sunlight: #F0A830; --sunlight-light: #F5C96A;
+  --bg-cream: #FFFBF5; --bg-warm: #FFF8ED; --bg-card: #FFFFFF;
+  --bg-green-tint: #F6FAF2; --bg-blue-tint: #F5F9FB;
+  --text-primary: #3D2C1E; --text-secondary: #6B5D4F;
+  --text-muted: #9B8D7F; --text-light: #BFB3A6;
+  --success: #4A9E4A; --success-bg: #EDF7ED;
+  --danger: #E05545; --danger-bg: #FDEFED;
+  --border-soft: rgba(0,0,0,0.05); --border-default: rgba(0,0,0,0.08);
+  --border-medium: rgba(0,0,0,0.12); --border-orange: rgba(255,127,50,0.25);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
+  --shadow-soft: 0 2px 12px rgba(0,0,0,0.04);
+  --shadow-card: 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-raise: 0 8px 32px rgba(0,0,0,0.08);
+  --shadow-orange: 0 4px 16px rgba(255,127,50,0.15);
+  --font-display: 'Noto Serif SC', 'SimSun', serif;
+  --font-body: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  background:linear-gradient(180deg,#FFFDF8 0%,#FFF8ED 30%,#F6FAF2 100%);
+  background-attachment:fixed;color:var(--text-primary);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background-image:radial-gradient(circle at 15% 20%,rgba(91,140,62,0.04) 0%,transparent 50%),radial-gradient(circle at 85% 60%,rgba(108,180,217,0.05) 0%,transparent 50%),radial-gradient(circle at 50% 80%,rgba(255,127,50,0.03) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+.page-header{
+  text-align:center;padding:56px 24px 36px;position:relative;overflow:hidden;z-index:1;
+}
+.page-header::before{
+  content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(255,176,122,0.12) 0%,rgba(168,216,234,0.08) 40%,transparent 70%);pointer-events:none;
+}
+.page-title{
+  font-family:var(--font-display);font-size:clamp(28px,5vw,44px);font-weight:900;
+  background:linear-gradient(135deg,var(--sunrise) 0%,var(--sunlight) 50%,var(--leaf) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:6px;position:relative;z-index:1;
+}
+.page-subtitle{color:var(--text-secondary);font-size:14px;margin-top:8px;letter-spacing:4px;font-weight:400;position:relative;z-index:1;}
+.badge-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1;}
+.badge{font-size:11px;padding:5px 14px;border-radius:20px;background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-muted);letter-spacing:1px;box-shadow:var(--shadow-soft);}
+
+.prototype-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 28px;max-width:1440px;margin:0 auto;padding:0 28px 72px;position:relative;z-index:1;}
+@media(max-width:1200px){.prototype-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.prototype-grid{grid-template-columns:1fr;max-width:420px}}
+.section-label{grid-column:1/-1;text-align:center;padding:16px 0 0;font-family:var(--font-display);font-size:18px;letter-spacing:4px;color:var(--leaf);position:relative;}
+.section-label::after{content:'🍂';display:block;font-size:14px;margin:8px auto 0;opacity:0.6;}
+
+.phone-frame{
+  background:#E8E0D5;border-radius:38px;padding:10px;
+  box-shadow:0 0 0 1px #D5CCC0,0 0 0 6px #F0EBE4,0 0 0 7px #D5CCC0,0 8px 40px rgba(0,0,0,0.08);
+  position:relative;transition:transform 0.4s var(--ease-out),box-shadow 0.4s var(--ease-out);max-width:390px;margin:0 auto;
+}
+.phone-frame:hover{
+  transform:translateY(-6px);
+  box-shadow:0 0 0 1px rgba(255,127,50,0.3),0 0 0 6px #F0EBE4,0 0 0 7px rgba(255,127,50,0.2),0 12px 48px rgba(0,0,0,0.12),0 0 36px var(--sunrise-glow);
+}
+.phone-screen{background:var(--bg-cream);border-radius:30px;overflow:hidden;min-height:680px;position:relative;display:flex;flex-direction:column;}
+.phone-notch{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:rgba(255,255,255,0.7);font-size:10px;color:var(--text-muted);letter-spacing:1px;}
+.phone-notch .time{font-weight:600;color:var(--text-primary)}
+.phone-notch .icons{display:flex;gap:6px;align-items:center;opacity:0.5}
+.screen-label{text-align:center;font-size:11px;color:var(--text-muted);margin:18px 0 10px;letter-spacing:2px;}
+.screen-label span{background:rgba(255,127,50,0.06);border:1px solid var(--border-orange);padding:4px 16px;border-radius:14px;color:var(--sunrise);}
+
+/* Shared */
+.ninja-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-soft);background:rgba(255,255,255,0.6);backdrop-filter:blur(8px)}
+.ninja-nav .logo{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:16px;color:var(--sunrise);letter-spacing:2px;font-weight:700}
+.chakra-bar{display:flex;align-items:center;gap:10px;padding:10px 18px;background:rgba(255,255,255,0.4);border-bottom:1px solid var(--border-soft)}
+.chakra-label{font-size:10px;color:var(--sky);letter-spacing:1px;display:flex;align-items:center;gap:5px;font-weight:700}
+.chakra-track{flex:1;height:6px;background:rgba(0,0,0,0.05);border-radius:3px;overflow:hidden}
+.chakra-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--sky),var(--sky-light));box-shadow:0 0 6px var(--sky-glow);transition:width 0.6s var(--ease-out);position:relative}
+.chakra-fill::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);animation:flow 3s ease-in-out infinite}
+@keyframes flow{0%{left:-100%}100%{left:100%}}
+.progress-track{height:5px;background:rgba(0,0,0,0.05);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--sunrise),var(--sunlight));box-shadow:0 0 6px var(--sunrise-glow);transition:width 0.5s var(--ease-out)}
+
+.btn-primary{display:block;width:100%;padding:15px;border:none;border-radius:var(--radius-md);font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:3px;cursor:pointer;background:linear-gradient(135deg,var(--sunrise),var(--sunrise-dark));color:#FFF;text-align:center;box-shadow:0 4px 16px var(--sunrise-glow);transition:all 0.25s var(--ease-out)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(255,127,50,0.3)}
+.btn-primary:active{transform:scale(0.98)}
+.btn-secondary{display:block;width:100%;padding:13px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);font-family:var(--font-body);font-weight:600;font-size:14px;cursor:pointer;letter-spacing:1px;text-align:center;transition:all 0.25s var(--ease-out);box-shadow:var(--shadow-soft)}
+.btn-secondary:hover{border-color:var(--border-orange);color:var(--sunrise);box-shadow:var(--shadow-card)}
+.btn-ghost{display:block;width:100%;padding:12px;background:transparent;color:var(--text-muted);border:1px solid var(--border-soft);border-radius:var(--radius-md);font-family:var(--font-body);font-size:13px;cursor:pointer;letter-spacing:1px;text-align:center;transition:all 0.25s var(--ease-out)}
+.btn-ghost:hover{background:var(--danger-bg);border-color:rgba(224,85,69,0.2);color:var(--danger)}
+
+.card-default{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-soft)}
+.card-accent{background:var(--bg-card);border:1px solid var(--border-orange);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-card)}
+
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;letter-spacing:1px;font-weight:600}
+.tag-orange{background:rgba(255,127,50,0.08);color:var(--sunrise);border:1px solid rgba(255,127,50,0.15)}
+.tag-blue{background:rgba(108,180,217,0.08);color:var(--sky);border:1px solid rgba(108,180,217,0.15)}
+.tag-green{background:rgba(91,140,62,0.08);color:var(--leaf);border:1px solid rgba(91,140,62,0.15)}
+.tag-red{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(224,85,69,0.15)}
+
+.stat-row{display:flex;gap:10px}
+.stat-item{flex:1;text-align:center;padding:14px 10px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-soft);box-shadow:var(--shadow-soft)}
+.stat-value{font-size:24px;font-weight:900;letter-spacing:1px;font-family:var(--font-display)}
+.stat-label{font-size:10px;color:var(--text-muted);margin-top:4px;letter-spacing:1px}
+
+.bottom-nav{display:flex;justify-content:space-around;align-items:center;padding:10px 8px 20px;border-top:1px solid var(--border-soft);background:rgba(255,255,255,0.8);margin-top:auto;backdrop-filter:blur(8px)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-light);font-size:10px;cursor:pointer;transition:color 0.3s var(--ease-out);letter-spacing:1px}
+.nav-item.active{color:var(--sunrise)}
+.nav-item svg{width:18px;height:18px;opacity:0.6}
+.nav-item.active svg{opacity:1}
+
+/* Utilities */
+.px-18{padding-left:18px;padding-right:18px}
+.mt-8{margin-top:8px}.mt-10{margin-top:10px}.mt-12{margin-top:12px}.mt-14{margin-top:14px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}
+.mb-8{margin-bottom:8px}.mb-10{margin-bottom:10px}.mb-12{margin-bottom:12px}.mb-14{margin-bottom:14px}.mb-16{margin-bottom:16px}
+.gap-6{gap:6px}.gap-8{gap:8px}.gap-10{gap:10px}.gap-12{gap:12px}
+.flex{display:flex}.flex-col{flex-direction:column}.flex-1{flex:1}.flex-wrap{flex-wrap:wrap}
+.items-center{align-items:center}.items-start{align-items:flex-start}
+.justify-center{justify-content:center}.justify-between{justify-content:space-between}
+.text-center{text-align:center}.text-left{text-align:left}
+.text-sm{font-size:12px}.text-xs{font-size:10px}
+.text-muted{color:var(--text-muted)}.text-dim{color:var(--text-light)}
+.font-display{font-family:var(--font-display)}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 8px var(--sunrise-glow)}50%{box-shadow:0 0 28px rgba(255,127,50,0.25)}}
+@keyframes rankUp{0%{transform:scale(0.85);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(-100px) rotate(720deg);opacity:0}}
+@keyframes leafFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(15deg)}}
+
+/* Rank cards */
+.rank-card{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:16px;position:relative;transition:all 0.3s var(--ease-out);box-shadow:var(--shadow-soft)}
+.rank-card.current{border-color:var(--border-orange);box-shadow:0 0 18px rgba(255,127,50,0.08)}
+.rank-card.locked{opacity:0.4}
+.rank-card.achieved{border-color:rgba(91,140,62,0.15);opacity:0.8}
+
+.diff-card{padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border-default);cursor:pointer;transition:all 0.3s var(--ease-out);background:var(--bg-card);box-shadow:var(--shadow-soft)}
+.diff-card:hover{border-color:var(--border-orange)}
+.diff-card.selected{border-color:var(--sunrise);background:rgba(255,127,50,0.03)}
+.diff-card.genin{border-left:3px solid var(--leaf)}
+.diff-card.chunin{border-left:3px solid var(--sunrise)}
+.diff-card.jonin{border-left:3px solid var(--danger)}
+
+.mission-card{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:14px;transition:all 0.25s var(--ease-out);cursor:pointer;box-shadow:var(--shadow-soft)}
+.mission-card:hover{border-color:var(--border-orange);box-shadow:var(--shadow-card)}
+.mission-rank{font-size:9px;letter-spacing:2px;padding:2px 8px;border-radius:8px;display:inline-block;font-weight:700}
+
+.celebration-bg{background:radial-gradient(ellipse at center,rgba(255,176,122,0.06) 0%,transparent 70%)}
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1 class="page-title">🍂 忍 者 成 长 之 路</h1>
+  <p class="page-subtitle">从 下 忍 到 火 影 · 木 叶 修 行 之 道</p>
+  <div class="badge-row">
+    <span class="badge">🎖️ 忍者等级</span>
+    <span class="badge">💠 查克拉系统</span>
+    <span class="badge">🏆 任务大厅</span>
+    <span class="badge">📈 成长体系</span>
+  </div>
+</header>
+
+<div class="prototype-grid">
+
+  <div class="section-label">壹 · 忍 者 之 道</div>
+
+  <!-- PAGE 1: NINJA RANK -->
+  <div class="phone-frame">
+    <div class="screen-label"><span>Page 01 · 忍者等级</span></div>
+    <div class="phone-screen">
+      <div class="phone-notch"><span class="time">09:41</span><span class="icons">●●●● ●● ◈</span></div>
+      <nav class="ninja-nav"><div class="logo"><span>忍者等级</span></div></nav>
+      <div class="px-18" style="padding-top:16px;overflow-y:auto;flex:1">
+        <div class="text-center mb-16"><div class="font-display text-sm text-dim" style="letter-spacing:3px">忍 道 · 晋 升 之 路</div></div>
+        <!-- Genin -->
+        <div class="rank-card achieved mb-8" style="animation:slideUp 0.4s ease">
+          <div class="flex items-center gap-12">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(91,140,62,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(91,140,62,0.2)">🍃</div>
+            <div class="flex-1 text-left"><div class="text-sm" style="font-weight:700">下 忍</div><div style="font-size:10px;color:var(--leaf)">已达成</div></div>
+            <span class="text-xs text-dim">Lv.1-5</span>
+          </div>
+        </div>
+        <div class="text-center" style="color:var(--sunrise);font-size:10px;margin:-2px 0">┃</div>
+        <!-- Chunin -->
+        <div class="rank-card current mb-8" style="animation:slideUp 0.4s ease 0.1s both">
+          <div class="flex items-center gap-12">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(255,127,50,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border-orange)">⚡</div>
+            <div class="flex-1 text-left"><div class="text-sm" style="font-weight:700;color:var(--sunrise)">中 忍</div><div style="font-size:10px;color:var(--text-muted)">当前等级</div></div>
+            <span class="text-xs" style="color:var(--sunrise)">Lv.6-15</span>
+          </div>
+          <div class="progress-track mt-8"><div class="progress-fill" style="width:60%"></div></div>
+          <div class="text-xs text-dim mt-4">晋升进度 600/1000 XP</div>
+        </div>
+        <div class="text-center" style="color:var(--text-light);font-size:10px;margin:-2px 0">┃</div>
+        <!-- Jonin -->
+        <div class="rank-card locked mb-8">
+          <div class="flex items-center gap-12">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(224,85,69,0.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(224,85,69,0.12)">🔥</div>
+            <div class="flex-1 text-left"><div class="text-sm" style="font-weight:700">上 忍</div><div style="font-size:10px;color:var(--danger)">需要 Lv.16</div></div>
+            <span class="text-xs text-dim">Lv.16-30</span>
+          </div>
+        </div>
+        <div class="text-center" style="color:var(--text-light);font-size:10px;margin:-2px 0">┃</div>
+        <!-- Hokage -->
+        <div class="rank-card locked">
+          <div class="flex items-center gap-12">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(240,168,48,0.04);display:flex;align-items:center;justify-content:center;flex-shrink:0">👑</div>
+            <div class="flex-1 text-left"><div class="text-sm" style="font-weight:700;color:var(--sunlight)">火 影</div><div style="font-size:10px;color:var(--text-dim)">需要 Lv.31</div></div>
+            <span class="text-xs text-dim">Lv.31+</span>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.7 0 1.2-.4 1.4-1s0-1.3-.5-1.7L12 2 2.1 10.3c-.5.4-.7 1.1-.5 1.7.2.6.7 1 1.4 1z"/></svg>木叶村</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>任务厅</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>封印书</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>修炼录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: DIFFICULTY -->
+  <div class="phone-frame">
+    <div class="screen-label"><span>Page 02 · 难度选择</span></div>
+    <div class="phone-screen">
+      <div class="phone-notch"><span class="time">09:42</span><span class="icons">●●●● ●● ◈</span></div>
+      <nav class="ninja-nav"><div class="logo" style="font-size:13px;color:var(--text-muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-light)" stroke-width="1.5"><polyline points="15 18 9 12 15 6"/></svg>选择难度</div></nav>
+      <div class="px-18" style="padding-top:18px">
+        <div class="diff-card genin selected mb-12">
+          <div class="flex items-start gap-10">
+            <div style="width:38px;height:38px;border-radius:50%;background:rgba(91,140,62,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(91,140,62,0.2)">🍃</div>
+            <div class="flex-1 text-left"><div style="font-weight:700;font-size:14px;color:var(--leaf)">下忍任务 <span class="tag tag-green">新手</span></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">3-5 题 · 不限时 · 三次提示</div></div>
+          </div>
+        </div>
+        <div class="diff-card chunin mb-12">
+          <div class="flex items-start gap-10">
+            <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,127,50,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border-orange)">⚡</div>
+            <div class="flex-1 text-left"><div style="font-weight:700;font-size:14px;color:var(--sunrise)">中忍任务 <span class="tag tag-orange">进阶</span></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">8-12 题 · 每题30秒 · 一次提示</div></div>
+          </div>
+        </div>
+        <div class="diff-card jonin mb-16" style="opacity:0.45">
+          <div class="flex items-start gap-10">
+            <div style="width:38px;height:38px;border-radius:50%;background:rgba(224,85,69,0.04);display:flex;align-items:center;justify-content:center;flex-shrink:0">🔥</div>
+            <div class="flex-1 text-left"><div style="font-weight:700;font-size:14px;color:var(--danger)">上忍任务 <span class="tag tag-red">精英</span></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">15-20 题 · 每题15秒 · 无提示</div></div>
+          </div>
+          <div class="text-xs mt-6" style="color:var(--danger)">需要达到上忍等级解锁</div>
+        </div>
+        <button class="btn-primary">确 认 选 择</button>
+        <div class="text-xs text-dim text-center mt-10">当前等级可选中忍及以下</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: CHAKRA -->
+  <div class="phone-frame">
+    <div class="screen-label"><span>Page 03 · 查克拉系统</span></div>
+    <div class="phone-screen">
+      <div class="phone-notch"><span class="time">09:43</span><span class="icons">●●●● ●● ◈</span></div>
+      <nav class="ninja-nav">
+        <div class="logo" style="color:var(--sky)"><svg width="20" height="20" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="15" stroke="var(--sky)" stroke-width="1.5" opacity="0.5"/><circle cx="16" cy="16" r="5" fill="var(--sky)" opacity="0.2"/></svg>查 克 拉</div>
+      </nav>
+      <div class="px-18" style="padding-top:20px;overflow-y:auto;flex:1">
+        <div class="text-center mb-20">
+          <div style="position:relative;width:100px;height:100px;margin:0 auto 14px">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,0,0,0.04)" stroke-width="5"/>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="var(--sky)" stroke-width="5" stroke-dasharray="263.9" stroke-dashoffset="79.2" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="10" fill="var(--sky)" opacity="0.5"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+              <div style="font-size:22px;font-weight:900;font-family:var(--font-display);color:var(--sky)">70</div>
+              <div class="text-xs text-dim">/100</div>
+            </div>
+          </div>
+          <div class="font-display" style="font-size:15px;color:var(--sky);letter-spacing:3px">查 克 拉 能 量</div>
+          <div class="text-xs text-dim">完成任务消耗 · 每日自动恢复</div>
+        </div>
+        <div class="card-default mb-14">
+          <div class="text-xs mb-10" style="font-weight:700;color:var(--sky);letter-spacing:2px">查 克 拉 规 则</div>
+          <div class="flex flex-col gap-10">
+            <div class="flex items-center gap-8"><span style="font-size:14px;color:var(--success)">+</span><div><div class="text-sm">答对 +10 查克拉</div><div class="text-xs text-dim">连续答对额外奖励</div></div></div>
+            <div class="flex items-center gap-8"><span style="font-size:14px;color:var(--danger)">-</span><div><div class="text-sm">答错 -5 查克拉</div><div class="text-xs text-dim">错题加入封印之卷</div></div></div>
+            <div class="flex items-center gap-8"><span style="font-size:14px;color:var(--sky)">↻</span><div><div class="text-sm">每 30 分钟恢复 5 点</div><div class="text-xs text-dim">每日上限 100 点</div></div></div>
+          </div>
+        </div>
+        <div class="card-accent mb-16 text-center" style="background:linear-gradient(135deg,#FFFDF7,#FFF8ED)">
+          <div class="text-xs" style="color:var(--sunlight);letter-spacing:3px;margin-bottom:6px">连 续 修 行</div>
+          <div style="font-size:30px;font-weight:900;font-family:var(--font-display);color:var(--sunrise);margin:6px 0">7 天</div>
+          <div class="flex gap-5 justify-center">
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.08);border:1px solid var(--border-orange);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise)">✓</span>
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.08);border:1px solid var(--border-orange);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise)">✓</span>
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.08);border:1px solid var(--border-orange);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise)">✓</span>
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.08);border:1px solid var(--border-orange);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise)">✓</span>
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.08);border:1px solid var(--border-orange);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise)">✓</span>
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.08);border:1px solid var(--border-orange);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise)">✓</span>
+            <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,127,50,0.12);border:1px solid var(--sunrise);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sunrise);animation:pulse-glow 2s ease-in-out infinite">✓</span>
+          </div>
+        </div>
+        <button class="btn-primary" style="font-size:13px">🍜 领 取 奖 励</button>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.7 0 1.2-.4 1.4-1s0-1.3-.5-1.7L12 2 2.1 10.3c-.5.4-.7 1.1-.5 1.7.2.6.7 1 1.4 1z"/></svg>木叶村</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>任务厅</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>查克拉</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>修炼录</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">贰 · 任 务 回 响</div>
+
+  <!-- PAGE 4: MISSION SUCCESS -->
+  <div class="phone-frame">
+    <div class="screen-label"><span>Page 04 · 任务达成</span></div>
+    <div class="phone-screen celebration-bg">
+      <div class="phone-notch"><span class="time">09:47</span><span class="icons">●●●● ●● ◈</span></div>
+      <div style="padding:28px 18px;text-align:center;position:relative;overflow:hidden">
+        <div style="position:absolute;top:20px;left:30px;width:5px;height:5px;background:var(--sunrise);border-radius:1px;animation:confetti 1.6s ease-out infinite"></div>
+        <div style="position:absolute;top:50px;right:40px;width:4px;height:4px;background:var(--sky);border-radius:1px;animation:confetti 1.9s ease-out 0.3s infinite"></div>
+        <div style="position:absolute;top:70px;left:55px;width:6px;height:6px;background:var(--leaf);border-radius:1px;animation:confetti 1.5s ease-out 0.6s infinite"></div>
+        <div style="animation:rankUp 0.6s var(--ease-spring)">
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" style="margin:0 auto 16px">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--sunrise)" stroke-width="2" opacity="0.25"/>
+            <path d="M40 12L18 30v20L40 66l22-16V30L40 12z" fill="var(--sunrise)" opacity="0.06" stroke="var(--sunrise)" stroke-width="1.5"/>
+            <text x="40" y="46" text-anchor="middle" fill="var(--sunrise)" font-size="18" font-weight="900" font-family="serif">忍</text>
+          </svg>
+        </div>
+        <div class="font-display" style="font-size:22px;color:var(--sunrise);letter-spacing:5px">任 务 达 成</div>
+        <div class="text-xs text-muted mt-4">Rank B · 中忍任务</div>
+      </div>
+      <div class="px-18">
+        <div class="card-accent mb-12 text-center" style="background:linear-gradient(135deg,#FFFDF7,#FFF8ED)">
+          <div class="text-xs text-dim mb-8" style="letter-spacing:3px">任 务 奖 励</div>
+          <div class="flex gap-8 justify-center">
+            <div class="text-center"><div class="stat-value" style="font-size:22px;color:var(--sunrise)">+150</div><div class="stat-label">经验</div></div>
+            <div style="width:1px;background:var(--border-soft)"></div>
+            <div class="text-center"><div class="stat-value" style="font-size:22px;color:var(--sky)">+30</div><div class="stat-label">查克拉</div></div>
+            <div style="width:1px;background:var(--border-soft)"></div>
+            <div class="text-center"><div class="stat-value" style="font-size:22px;color:var(--success)">+8</div><div class="stat-label">命中</div></div>
+          </div>
+        </div>
+        <div class="card-default mb-12">
+          <div class="text-xs text-dim mb-8" style="letter-spacing:2px">本 次 战 绩</div>
+          <div class="stat-row"><div class="stat-item"><div class="stat-value" style="color:var(--success)">80%</div><div class="stat-label">精准度</div></div><div class="stat-item"><div class="stat-value" style="color:var(--sunrise)">8/10</div><div class="stat-label">答题数</div></div><div class="stat-item"><div class="stat-value" style="color:var(--sky)">B</div><div class="stat-label">评级</div></div></div>
+        </div>
+        <div style="padding:10px;background:rgba(255,127,50,0.03);border:1px dashed var(--border-orange);border-radius:var(--radius-sm);font-size:10px;color:var(--sunrise);text-align:center;margin-bottom:14px">距「上忍」还需 400 XP</div>
+        <div class="flex gap-10"><button class="btn-secondary flex-1" style="font-size:12px">复盘详情</button><button class="btn-primary flex-1" style="font-size:12px">分享战绩</button></div>
+        <button class="btn-ghost btn-sm" style="margin:14px auto 22px;display:flex;align-items:center;justify-content:center">🏠 返回木叶村</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: MISSION FAILED -->
+  <div class="phone-frame">
+    <div class="screen-label"><span>Page 05 · 任务失败</span></div>
+    <div class="phone-screen">
+      <div class="phone-notch"><span class="time">09:46</span><span class="icons">●●●● ●● ◈</span></div>
+      <div style="padding:28px 18px;text-align:center">
+        <svg width="72" height="72" viewBox="0 0 80 80" fill="none" style="margin:0 auto 16px;animation:float 2.5s ease-in-out infinite">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="var(--danger)" stroke-width="1.5" opacity="0.2"/>
+          <rect x="12" y="12" width="56" height="56" rx="8" fill="none" stroke="var(--danger)" stroke-width="1.5" opacity="0.3" transform="rotate(45 40 40)"/>
+          <text x="40" y="47" text-anchor="middle" fill="var(--danger)" font-size="22" font-weight="900">✕</text>
+        </svg>
+        <div class="font-display" style="font-size:20px;color:var(--danger);letter-spacing:5px">任 务 失 败</div>
+        <div class="text-xs text-muted mt-4">查克拉耗尽，修行中断</div>
+      </div>
+      <div class="px-18">
+        <div class="card-default mb-12" style="border-color:rgba(224,85,69,0.1)"><div class="text-xs mb-8" style="color:var(--danger);letter-spacing:2px">失 败 原 因</div><div class="text-sm" style="line-height:1.9;color:var(--text-secondary)">你在第 <strong>7/10</strong> 题时查克拉耗尽。命中 <strong style="color:var(--success)">4</strong> 题，格挡 <strong style="color:var(--danger)">3</strong> 题。</div></div>
+        <div style="padding:14px;background:var(--bg-blue-tint);border:1px solid rgba(108,180,217,0.12);border-radius:var(--radius-sm);text-align:center;margin-bottom:14px">
+          <div class="text-xs mb-6" style="color:var(--sky);letter-spacing:2px">火 之 意 志</div>
+          <div class="text-sm" style="color:var(--text-secondary);line-height:1.8;font-style:italic">"失败并不可怕，放弃才是。"<br><span class="text-xs text-dim">—— 自来也</span></div>
+        </div>
+        <div class="card-default mb-16"><div class="text-xs text-dim mb-8" style="letter-spacing:2px">查 克 拉 恢 复 中</div><div class="chakra-bar" style="padding:0;border:none;margin:0"><div class="chakra-track" style="flex:1"><div class="chakra-fill" style="width:15%"></div></div><span class="text-xs" style="color:var(--sky);font-weight:700">15%</span></div><div class="text-xs text-dim mt-6">预计 4 分钟后可重新挑战</div></div>
+        <div class="flex gap-10"><button class="btn-ghost flex-1" style="font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px">查看错题</button><button class="btn-primary flex-1" style="font-size:12px">重 新 挑 战</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 6: MISSION HUB -->
+  <div class="phone-frame">
+    <div class="screen-label"><span>Page 06 · 任务大厅</span></div>
+    <div class="phone-screen">
+      <div class="phone-notch"><span class="time">09:41</span><span class="icons">●●●● ●● ◈</span></div>
+      <nav class="ninja-nav"><div class="logo"><span>任务大厅</span></div><div class="flex gap-4 items-center text-xs" style="color:var(--sunlight)"><svg width="12" height="12" viewBox="0 0 24 24" fill="var(--sunlight)" opacity="0.6"><circle cx="12" cy="12" r="10"/></svg>480</div></nav>
+      <div class="chakra-bar"><span class="chakra-label"><svg width="10" height="10" viewBox="0 0 16 16" fill="var(--sky)"><circle cx="8" cy="8" r="6"/></svg>查克拉</span><div class="chakra-track"><div class="chakra-fill" style="width:75%"></div></div><span class="text-xs" style="color:var(--sky);font-weight:700">75/100</span></div>
+      <div class="px-18" style="padding:14px 0">
+        <div class="flex gap-8 px-18" style="overflow-x:auto">
+          <span style="padding:6px 14px;background:rgba(255,127,50,0.06);color:var(--sunrise);border-radius:16px;font-size:11px;white-space:nowrap;border:1px solid var(--border-orange)">🔥 推荐</span>
+          <span style="padding:6px 14px;background:transparent;color:var(--text-muted);border-radius:16px;font-size:11px;white-space:nowrap;border:1px solid var(--border-default)">📜 秘传</span>
+          <span style="padding:6px 14px;background:transparent;color:var(--text-muted);border-radius:16px;font-size:11px;white-space:nowrap;border:1px solid var(--border-default)">🔗 网页</span>
+          <span style="padding:6px 14px;background:transparent;color:var(--text-muted);border-radius:16px;font-size:11px;white-space:nowrap;border:1px solid var(--border-default)">📅 每日</span>
+        </div>
+      </div>
+      <div class="px-18" style="overflow-y:auto;flex:1">
+        <div class="mission-card mb-8" style="border-left:2px solid var(--sunrise)">
+          <div class="flex justify-between items-start"><div><div class="flex gap-6 items-center mb-4"><span class="mission-rank" style="background:rgba(255,127,50,0.08);color:var(--sunrise)">B级</span><span class="text-sm" style="font-weight:700">每日修行</span></div><div class="text-xs text-dim">完成一次任意闯关 · 额外经验</div></div><div class="text-right"><div style="font-size:13px;font-weight:900;font-family:var(--font-display);color:var(--sunrise)">+50</div><div class="text-xs text-dim">XP</div></div></div>
+          <div class="progress-track mt-8"><div class="progress-fill" style="width:100%"></div></div><div class="text-xs mt-4" style="color:var(--success)">已完成</div>
+        </div>
+        <div class="mission-card mb-8">
+          <div class="flex justify-between items-start"><div><div class="flex gap-6 items-center mb-4"><span class="mission-rank" style="background:rgba(91,140,62,0.08);color:var(--leaf)">D级</span><span class="text-sm" style="font-weight:700">除草任务</span></div><div class="text-xs text-dim">3道基础题 · 适合热身</div></div><div class="text-right"><div style="font-size:13px;font-weight:900;font-family:var(--font-display);color:var(--sunrise)">+30</div><div class="text-xs text-dim">XP</div></div></div>
+          <div class="flex gap-4 mt-6"><span class="text-xs text-dim">3题</span><span class="text-xs text-dim">不限时</span><span class="text-xs" style="color:var(--success)">消耗0查克拉</span></div>
+        </div>
+        <div class="mission-card mb-8" style="border-left:2px solid var(--sky)">
+          <div class="flex justify-between items-start"><div><div class="flex gap-6 items-center mb-4"><span class="mission-rank" style="background:rgba(108,180,217,0.08);color:var(--sky)">A级</span><span class="text-sm" style="font-weight:700">中忍考试</span></div><div class="text-xs text-dim">本周限定 · 10题综合考核</div></div><div class="text-right"><div style="font-size:13px;font-weight:900;font-family:var(--font-display);color:var(--sunrise)">+200</div><div class="text-xs text-dim">XP</div></div></div>
+          <div class="progress-track mt-8"><div class="progress-fill" style="width:40%"></div></div><div class="text-xs text-dim mt-4">剩余 4/10 次</div>
+        </div>
+        <div class="mission-card mb-8" style="opacity:0.4">
+          <div class="flex justify-between items-start"><div><div class="flex gap-6 items-center mb-4"><span class="mission-rank" style="background:rgba(224,85,69,0.06);color:var(--danger)">S级</span><span class="text-sm" style="font-weight:700">晓组织讨伐</span></div><div class="text-xs text-dim">20题极限挑战 · 隐藏成就</div></div><div class="text-right"><div style="font-size:13px;font-weight:900;font-family:var(--font-display);color:var(--sunrise)">+500</div><div class="text-xs text-dim">XP</div></div></div>
+          <div class="text-xs mt-6" style="color:var(--danger)">需要上忍等级</div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1c.7 0 1.2-.4 1.4-1s0-1.3-.5-1.7L12 2 2.1 10.3c-.5.4-.7 1.1-.5 1.7.2.6.7 1 1.4 1z"/></svg>木叶村</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>任务厅</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>封印书</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>修炼录</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer style="text-align:center;padding:0 28px 56px;color:var(--text-light);font-size:11px;letter-spacing:1px;position:relative;z-index:1">
+  <p>🍂 木 叶 忍 村 · 游 戏 化 体 验 系 统</p>
+  <p style="margin-top:6px;opacity:0.5;font-size:10px">UI Prototype v3.0 · 成长体系 & 任务系统 · 木叶村阳光版</p>
+</footer>
+</body>
+</html>
